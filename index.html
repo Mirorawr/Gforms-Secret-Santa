@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secret Santa 🎁</title>
+<meta name="claude:search" content="A Secret Santa gift-draw page for a group of twelve friends. Each person picks their name, enters a private code, and watches a shuffle reveal who they will gift. Festive red and green look with falling snow; works like a Christmas gift exchange name draw.">
+<style>
+:root{--bg:#fff6ee;--fg:#2b1d1a;--card:#ffffff;--accent:#c62828;--accent-fg:#ffffff;--green:#1b5e20;--muted:#7a6a64;--bd:#ecd9cf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12201a;--fg:#f6ece6;--card:#1c2f25;--accent:#ff6b5e;--accent-fg:#2a0d0a;--green:#7ed99a;--muted:#a9b9b0;--bd:#2f4a3b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12201a;--fg:#f6ece6;--card:#1c2f25;--accent:#ff6b5e;--accent-fg:#2a0d0a;--green:#7ed99a;--muted:#a9b9b0;--bd:#2f4a3b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font-family:Georgia,"Times New Roman",serif;display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow-x:hidden}
+.flake{position:fixed;top:-10px;color:var(--green);opacity:.35;pointer-events:none;animation:fall linear infinite;font-size:14px}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.flake{display:none}}
+main{position:relative;width:100%;max-width:440px;background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:28px 22px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.12)}
+h1{margin:0 0 4px;font-size:2rem;color:var(--accent)}
+p{margin:6px 0 18px;color:var(--muted);line-height:1.45}
+label{display:block;text-align:left;font-size:.85rem;color:var(--muted);margin:12px 0 4px}
+select,input{width:100%;padding:12px;font:inherit;font-size:1.05rem;border:2px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg)}
+input{text-transform:uppercase;letter-spacing:.2em;text-align:center}
+button{margin-top:18px;width:100%;padding:14px;font:inherit;font-size:1.1rem;font-weight:bold;border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);cursor:pointer}
+button.ghost{background:transparent;color:var(--muted);border:2px solid var(--bd);margin-top:10px}
+button:disabled{opacity:.6}
+.err{color:var(--accent);min-height:1.3em;margin-top:10px;font-size:.95rem}
+.reel{font-size:2.6rem;font-weight:bold;color:var(--green);margin:14px 0;min-height:1.3em;word-break:break-word}
+.reel.done{animation:pop .5s ease}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.hide{display:none}
+.gift{font-size:3rem}
+</style>
+</head>
+<body>
+<main>
+  <div class="gift">🎁</div>
+  <h1>Secret Santa</h1>
+  <section id="login">
+    <p>Pick your name and pull the person you’ll be gifting. No peeking at anyone else’s! 🤫</p>
+    <label for="who">Who are you?</label>
+    <select id="who"><option value="">Choose your name…</option></select>
+    <div class="err" id="err"></div>
+    <button id="go">Pull a name 🎅</button>
+  </section>
+  <section id="result" class="hide">
+    <p id="lead">Shuffling the names…</p>
+    <div class="reel" id="reel"></div>
+    <p id="after" class="hide">Shh… keep it a secret until the gift exchange! 🤫</p>
+    <button class="ghost hide" id="hideBtn">Hide my pull</button>
+  </section>
+</main>
+<script>
+const D=[{"n":"Carl","b":"OnXDSNZ2ZSUYAZdeJcCx2TO0otw22baUIiy+zZG3J7HQyKxE/QzkqPM5FtPv9Q=="},{"n":"Shania","b":"2zoguYUXmFZWC0Wa4xgU2kU9kWMxCo1KGz0gAd+wJMs/pW3668HrLpkxnuHy/irB"},{"n":"Dani","b":"e1APhsbL9Cvc8M1fxouhfZL7Mizm3mm8VBo2UDmXEEnCcDAn6g0PWoI6fvSN3Q=="},{"n":"Faye","b":"4qW0WOf7b2emcb9VJBCCwCzPDyM33ZL7yvMaiZaSXPAgfIOLaWxDjF7bOLvkUDGil08="},{"n":"Ramona","b":"aWiWbslMX2pzDnbNypc+qwtOf0xYdSjal1l2H+U8YYjXgoGOSb16K1m9RAKpVwCKNg=="},{"n":"Shane","b":"eY251U8VgiPJJeuX1pYzCjNgY1sUImxsd+2cBdjdFc2CpozI2FK+JBsxh+3CCjvm"},{"n":"Jp","b":"80chWRrfxRYUj1prUuK35MBFjUl26Z3/MIDxYpj7V+lV8v25dCDLAEfXeQPQMP6So/E="},{"n":"Ra","b":"et6uRgO3Rn5FImdXZMNBE0XpNBCTOFtItp7LUgs/SZn+Vo2RM7e/J/cgMDH4osnC"},{"n":"Kim","b":"oI6W5tpm0Xb9Pta7xfJhMGBb1q1GHNRiu2waOeBeieuzGYDS2VCadlZPUsnPwtb0"},{"n":"Rico","b":"Ao+7tsPr8/mWx2rPQnBL/mQ23Axq1PrteKhme+TT6dDTrshddyFfDVUkiXcTAZ7ocj8="},{"n":"Khalil","b":"htuzPL4zDQzb1idUwr6ptTw+ARoojhIc7zptrXyfe/vr83TpgtosKjT0yigRZExq4g=="},{"n":"Janna","b":"B22xJ5O2PRePTaU3Xt1zGip1iDNgvX090f8t1wRBJs3k6vLk+V+dpkbzZWSiS48="}];
+const $=id=>document.getElementById(id);
+D.forEach(p=>{const o=document.createElement('option');o.value=p.n;o.textContent=p.n;$('who').appendChild(o)});
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<28;i++){const f=document.createElement('div');f.className='flake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*12)+'s';document.body.appendChild(f)}}
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dec(code,blob){
+  const raw=b64(blob),salt=raw.slice(0,16),iv=raw.slice(16,28),ct=raw.slice(28);
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct));
+}
+async function pull(){
+  const name=$('who').value,code=name.toLowerCase();
+  $('err').textContent='';
+  if(!name){$('err').textContent='Please choose your name first.';return}
+  $('go').disabled=true;
+  let target;
+  try{target=await dec(code,D.find(p=>p.n===name).b)}
+  catch(e){$('err').textContent='Something went wrong. Please try again.';$('go').disabled=false;return}
+  $('login').classList.add('hide');$('result').classList.remove('hide');
+  $('lead').textContent='Shuffling the names…';$('reel').classList.remove('done');
+  $('after').classList.add('hide');$('hideBtn').classList.add('hide');
+  const t=setInterval(()=>{$('reel').textContent=D[Math.floor(Math.random()*D.length)].n},80);
+  setTimeout(()=>{clearInterval(t);$('lead').textContent='You’re gifting to…';$('reel').textContent=target;$('reel').classList.add('done');$('after').classList.remove('hide');$('hideBtn').classList.remove('hide')},2300);
+}
+$('go').onclick=pull;
+$('hideBtn').onclick=()=>{$('result').classList.add('hide');$('login').classList.remove('hide');$('who').value='';$('reel').textContent='';$('go').disabled=false};
+</script>
+</body>
+</html>
